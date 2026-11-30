@@ -1,10 +1,14 @@
 # Older changes
+## 1.0.8 (2026-03-17)
+
+- (Scrounger) dependencies updated
+
+
 ## 1.0.7 (2026-03-09)
 
 - (Scrounger) dependencies updated
 - (Scrounger) downgrade @iobroker/adapter-core to v3.3.1 to prevent conflicts with js-controller < v7.1.0 in rare cases #56
 - (Scrounger) device error indicator bug fix
-
 
 ## 1.0.6 (2025-10-19)
 

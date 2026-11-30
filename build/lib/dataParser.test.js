@@ -16,7 +16,11 @@ const createAdapter = () => {
     const log = { debug: () => { }, info: () => { }, warn: () => { }, error: () => { } };
     return { log };
 };
-/** Deterministic PRNG (mulberry32) so that the generated cases are reproducible. */
+/**
+ * Deterministic PRNG (mulberry32) so that the generated cases are reproducible.
+ *
+ * @param seed initial state of the generator
+ */
 const createRandom = (seed) => {
     let state = seed >>> 0;
     return () => {
@@ -27,7 +31,12 @@ const createRandom = (seed) => {
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
 };
-/** Encrypts a payload the same way the device does (AES-CBC, fixed IV, no padding). */
+/**
+ * Encrypts a payload the same way the device does (AES-CBC, fixed IV, no padding).
+ *
+ * @param plain payload to encrypt
+ * @param password device password, padded with '0' to 16 bytes or more
+ */
 const encrypt = (plain, password) => {
     const key = Buffer.from(password.padEnd(16, '0'), 'utf8');
     const iv = Buffer.from('000102030405060708090a0b0c0d0e0f', 'hex');
@@ -35,7 +44,11 @@ const encrypt = (plain, password) => {
     cipher.setAutoPadding(false);
     return new Uint8Array(Buffer.concat([cipher.update(Buffer.from(plain)), cipher.final()]));
 };
-/** Serializes values including undefined, NaN, Infinity and -0, which plain JSON would lose. */
+/**
+ * Serializes values including undefined, NaN, Infinity and -0, which plain JSON would lose.
+ *
+ * @param value value to serialize
+ */
 const serialize = (value) => JSON.stringify(value, (_key, v) => {
     if (v === undefined) {
         return '<undefined>';

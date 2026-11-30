@@ -73,7 +73,7 @@ class Freeair extends utils.Adapter {
 				await this.stop?.({ reason: 'alive check interval not correct' });
 			}
 
-			this.myIob.findMissingTranslation();
+			this.myIob.findMissingTranslation(tree);
 
 		} catch (error: any) {
 			this.log.error(`${logPrefix} error: ${error}, stack: ${error.stack}`);
@@ -211,8 +211,18 @@ class Freeair extends utils.Adapter {
 				await this.setConnectionStatus(true);
 
 				for (const device of this.config.devices) {
-					await this.myIob.createOrUpdateDevice(device.serialNo, device.serialNo, `${device.serialNo}.${(tree.FreeAirDevice.get().isOnline as myTreeState).id}`, `${device.serialNo}.${(tree.FreeAirDevice.get().hasErrors as myTreeState).id}`, undefined, true, true);
-					await this.myIob.createOrUpdateStates(device.serialNo, tree.FreeAirDevice.get(), { isOnline: false }, { isOnline: false }, this.config.statesBlackList, this.config.statesIsWhiteList, device.serialNo, true);
+					await this.myIob.createOrUpdateDevice(device.serialNo, device.serialNo, {
+						onlineId: `${device.serialNo}.${(tree.FreeAirDevice.get().isOnline as myTreeState).id}`,
+						errorId: `${device.serialNo}.${(tree.FreeAirDevice.get().hasErrors as myTreeState).id}`,
+						updateObject: true,
+						logChanges: true,
+					});
+					await this.myIob.createOrUpdateStates(device.serialNo, tree.FreeAirDevice.get(), { isOnline: false }, { isOnline: false }, {
+						blacklistFilter: this.config.statesBlackList,
+						isWhiteList: this.config.statesIsWhiteList,
+						logDeviceName: device.serialNo,
+						updateObject: true,
+					});
 
 					await this.setState(`${device.serialNo}.isOnline`, false, true);
 				}
@@ -325,7 +335,12 @@ class Freeair extends utils.Adapter {
 
 		try {
 			this.log.debug(`${logPrefix} ${JSON.stringify(data)}`);
-			await this.myIob.createOrUpdateStates(serialNo, tree.FreeAirDevice.get(), data, data, this.config.statesBlackList, this.config.statesIsWhiteList, serialNo, !this.deviceUpdated.includes(serialNo));
+			await this.myIob.createOrUpdateStates(serialNo, tree.FreeAirDevice.get(), data, data, {
+				blacklistFilter: this.config.statesBlackList,
+				isWhiteList: this.config.statesIsWhiteList,
+				logDeviceName: serialNo,
+				updateObject: !this.deviceUpdated.includes(serialNo),
+			});
 
 			if (!this.deviceUpdated.includes(serialNo)) {
 				this.deviceUpdated.push(serialNo);

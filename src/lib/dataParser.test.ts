@@ -21,7 +21,11 @@ const createAdapter = (): ioBroker.Adapter => {
     return { log } as unknown as ioBroker.Adapter;
 };
 
-/** Deterministic PRNG (mulberry32) so that the generated cases are reproducible. */
+/**
+ * Deterministic PRNG (mulberry32) so that the generated cases are reproducible.
+ *
+ * @param seed initial state of the generator
+ */
 const createRandom = (seed: number): (() => number) => {
     let state = seed >>> 0;
     return () => {
@@ -33,7 +37,12 @@ const createRandom = (seed: number): (() => number) => {
     };
 };
 
-/** Encrypts a payload the same way the device does (AES-CBC, fixed IV, no padding). */
+/**
+ * Encrypts a payload the same way the device does (AES-CBC, fixed IV, no padding).
+ *
+ * @param plain payload to encrypt
+ * @param password device password, padded with '0' to 16 bytes or more
+ */
 const encrypt = (plain: Uint8Array, password: string): Uint8Array => {
     const key = Buffer.from(password.padEnd(16, '0'), 'utf8');
     const iv = Buffer.from('000102030405060708090a0b0c0d0e0f', 'hex');
@@ -42,7 +51,11 @@ const encrypt = (plain: Uint8Array, password: string): Uint8Array => {
     return new Uint8Array(Buffer.concat([cipher.update(Buffer.from(plain)), cipher.final()]));
 };
 
-/** Serializes values including undefined, NaN, Infinity and -0, which plain JSON would lose. */
+/**
+ * Serializes values including undefined, NaN, Infinity and -0, which plain JSON would lose.
+ *
+ * @param value value to serialize
+ */
 const serialize = (value: unknown): string =>
     JSON.stringify(value, (_key, v) => {
         if (v === undefined) {
